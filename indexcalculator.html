@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            font-family: Arial, sans-serif;
+        }
+
+        .calculator {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .display {
+            width: 240px;
+            height: 60px;
+            background: #222;
+            color: #fff;
+            font-size: 28px;
+            text-align: right;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            width: 60px;
+            height: 60px;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #f0f0f0;
+        }
+
+        button:hover {
+            background: #e0e0e0;
+        }
+
+        .operator {
+            background: #ff9500;
+            color: white;
+        }
+
+        .clear {
+            background: #ff3b30;
+            color: white;
+        }
+
+        .equals {
+            background: #34c759;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+    <div class="display" id="display">0</div>
+
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="setOperation('divide')">/</button>
+        <button class="operator" onclick="setOperation('multiply')">*</button>
+
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="setOperation('subtract')">-</button>
+
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="setOperation('add')">+</button>
+
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="equals" onclick="calculate()" style="grid-row: span 2;">=</button>
+
+        <button onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+        <button onclick="appendNumber('.')">.</button>
+    </div>
+</div>
+
+<script>
+    let currentDisplay = '0';
+    let firstNumber = null;
+    let operation = null;
+    let shouldResetDisplay = false;
+
+    function updateDisplay() {
+        document.getElementById('display').textContent = currentDisplay;
+    }
+
+    function appendNumber(num) {
+        if (shouldResetDisplay) {
+            currentDisplay = num;
+            shouldResetDisplay = false;
+        } else {
+            if (currentDisplay === '0' && num !== '.') {
+                currentDisplay = num;
+            } else {
+                currentDisplay += num;
+            }
+        }
+        updateDisplay();
+    }
+
+    function clearDisplay() {
+        currentDisplay = '0';
+        firstNumber = null;
+        operation = null;
+        shouldResetDisplay = false;
+        updateDisplay();
+    }
+
+    function deleteLast() {
+        currentDisplay =
+            currentDisplay.length > 1
+                ? currentDisplay.slice(0, -1)
+                : '0';
+        updateDisplay();
+    }
+
+    function setOperation(op) {
+        if (firstNumber !== null && !shouldResetDisplay) {
+            calculate();
+        }
+        firstNumber = parseFloat(currentDisplay);
+        operation = op;
+        shouldResetDisplay = true;
+    }
+
+    function calculate() {
+        if (firstNumber === null || operation === null) return;
+
+        let secondNumber = parseFloat(currentDisplay);
+        let result;
+
+        switch (operation) {
+            case 'add':
+                result = firstNumber + secondNumber;
+                break;
+            case 'subtract':
+                result = firstNumber - secondNumber;
+                break;
+            case 'multiply':
+                result = firstNumber * secondNumber;
+                break;
+            case 'divide':
+                result = secondNumber === 0 ? 'Error' : firstNumber / secondNumber;
+                break;
+        }
+
+        currentDisplay = result.toString();
+        firstNumber = null;
+        operation = null;
+        shouldResetDisplay = true;
+        updateDisplay();
+    }
+</script>
+
+</body>
+</html>
